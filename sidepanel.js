@@ -36,6 +36,15 @@ function setStatus(message) {
   elements.statusText.textContent = message;
 }
 
+function openOptionsPage() {
+  if (typeof chrome !== "undefined" && chrome.runtime?.openOptionsPage) {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
+
+  window.location.href = "options.html";
+}
+
 function setBusy(isBusy, message = "") {
   elements.analyzeButton.disabled = isBusy;
   elements.refreshButton.disabled = isBusy;
@@ -234,7 +243,7 @@ async function analyzeCurrentPage() {
     await refreshSettings();
 
     if (!settingsAreReady(state.settings)) {
-      chrome.runtime.openOptionsPage();
+      openOptionsPage();
       setStatus("Add settings first, then analyze the page.");
       return;
     }
@@ -302,7 +311,7 @@ async function sendChatMessage(event) {
     await refreshSettings();
 
     if (!settingsAreReady(state.settings)) {
-      chrome.runtime.openOptionsPage();
+      openOptionsPage();
       setStatus("Add settings first, then chat.");
       return;
     }
@@ -366,7 +375,7 @@ async function loadInitialState() {
   renderAll();
 }
 
-elements.optionsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
+elements.optionsButton.addEventListener("click", openOptionsPage);
 elements.analyzeButton.addEventListener("click", analyzeCurrentPage);
 elements.refreshButton.addEventListener("click", async () => {
   try {
