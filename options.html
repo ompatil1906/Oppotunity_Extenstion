@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opportunity Extension Settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="settings-shell">
+      <header class="settings-header">
+        <p class="eyebrow">Opportunity Extension</p>
+        <h1>Settings</h1>
+      </header>
+
+      <form id="settingsForm" class="settings-form">
+        <section class="settings-section">
+          <h2>Model Access</h2>
+          <label>
+            <span>OpenAI API Key</span>
+            <input id="apiKey" type="password" autocomplete="off" placeholder="sk-...">
+          </label>
+          <div class="grid-two">
+            <label>
+              <span>Model</span>
+              <input id="model" type="text" placeholder="gpt-4.1-mini">
+            </label>
+            <label>
+              <span>Temperature</span>
+              <input id="temperature" type="number" min="0" max="1" step="0.05">
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Your Resume</h2>
+          <label>
+            <span>Current LaTeX Resume</span>
+            <textarea id="resumeLatex" class="code-field" spellcheck="false" placeholder="Paste your full LaTeX resume here."></textarea>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h2>Your Profile</h2>
+          <label>
+            <span>Background, Projects, Metrics, Preferences</span>
+            <textarea id="profileInfo" placeholder="Add truthful details about your experience, projects, quantified impact, preferred roles, work authorization, location constraints, links, and anything the model can safely use."></textarea>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h2>Tailoring Rules</h2>
+          <label>
+            <span>Extra Instructions</span>
+            <textarea id="extraInstructions" placeholder="Example: Keep resume to one page. Prioritize backend, AI, and cloud projects. Do not remove education."></textarea>
+          </label>
+        </section>
+
+        <footer class="form-actions">
+          <button id="saveButton" class="primary-button" type="submit">Save Settings</button>
+          <button id="clearStateButton" class="secondary-button" type="button">Clear Generated Output</button>
+          <span id="statusText" class="status-text"></span>
+        </footer>
+      </form>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

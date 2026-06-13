@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opportunity Extension</title>
+    <link rel="stylesheet" href="sidepanel.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Opportunity Extension</p>
+        <h1>Application Kit</h1>
+      </div>
+      <button id="optionsButton" class="ghost-button" type="button">Settings</button>
+    </header>
+
+    <main class="app-shell">
+      <section id="setupWarning" class="notice warning" hidden>
+        Add your API key, LaTeX resume, and profile notes in Settings before generating.
+      </section>
+
+      <section class="control-panel">
+        <div class="tab-meta">
+          <span id="tabTitle">No page captured yet</span>
+          <small id="tabUrl"></small>
+        </div>
+        <div class="button-row">
+          <button id="analyzeButton" class="primary-button" type="button">Analyze Page</button>
+          <button id="refreshButton" class="secondary-button" type="button">Refresh Snapshot</button>
+        </div>
+        <p id="statusText" class="status-text">Open a job page, then analyze it here.</p>
+      </section>
+
+      <section id="snapshotPanel" class="snapshot-panel" hidden>
+        <div class="section-heading">
+          <h2>Detected Questions</h2>
+          <span id="questionCount" class="count-pill">0</span>
+        </div>
+        <div id="detectedQuestions" class="question-list"></div>
+      </section>
+
+      <nav class="tab-list" aria-label="Application kit sections">
+        <button class="tab-button active" type="button" data-panel="resumePanel">Resume</button>
+        <button class="tab-button" type="button" data-panel="answersPanel">Answers</button>
+        <button class="tab-button" type="button" data-panel="chatPanel">Chat</button>
+      </nav>
+
+      <section id="resumePanel" class="panel active">
+        <div class="section-heading">
+          <h2>Tailored LaTeX</h2>
+          <div class="inline-actions">
+            <button id="copyResumeButton" class="tiny-button" type="button">Copy</button>
+            <button id="downloadResumeButton" class="tiny-button" type="button">Download</button>
+          </div>
+        </div>
+        <textarea id="resumeOutput" class="code-output" spellcheck="false" placeholder="Your tailored LaTeX resume will appear here."></textarea>
+      </section>
+
+      <section id="answersPanel" class="panel">
+        <div class="section-heading">
+          <h2>Application Answers</h2>
+          <button id="copyAnswersButton" class="tiny-button" type="button">Copy All</button>
+        </div>
+        <div id="answersOutput" class="answers-list empty-state">No answers generated yet.</div>
+      </section>
+
+      <section id="chatPanel" class="panel">
+        <div id="chatMessages" class="chat-messages"></div>
+        <form id="chatForm" class="chat-form">
+          <textarea id="chatInput" rows="3" placeholder="Ask about the JD, resume fit, or an application answer."></textarea>
+          <button id="sendChatButton" class="primary-button" type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>
