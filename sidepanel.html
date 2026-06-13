@@ -17,10 +17,23 @@
 
     <main class="app-shell">
       <section id="setupWarning" class="notice warning" hidden>
-        Add your API key, LaTeX resume, and profile notes in Settings before generating.
+        Add an API key for the selected provider, your LaTeX resume, and profile notes in Settings.
       </section>
 
       <section class="control-panel">
+        <div class="provider-status">
+          <div>
+            <span>Active provider</span>
+            <strong id="providerName">OpenAI</strong>
+            <small id="providerModel">gpt-4.1-mini</small>
+          </div>
+          <div class="step-strip" aria-label="Workflow">
+            <span>Capture</span>
+            <span>Generate</span>
+            <span>Review</span>
+          </div>
+        </div>
+
         <div class="tab-meta">
           <span id="tabTitle">No page captured yet</span>
           <small id="tabUrl"></small>

@@ -1,4 +1,4 @@
-import { getAppState, getSettings, saveAppState, settingsAreReady } from "./src/storage.js";
+import { getActiveProvider, getAppState, getSettings, saveAppState, settingsAreReady } from "./src/storage.js";
 import { chatWithContext, generateApplicationKit } from "./src/openai.js";
 
 const state = {
@@ -14,6 +14,8 @@ const elements = {
   analyzeButton: document.getElementById("analyzeButton"),
   refreshButton: document.getElementById("refreshButton"),
   statusText: document.getElementById("statusText"),
+  providerName: document.getElementById("providerName"),
+  providerModel: document.getElementById("providerModel"),
   tabTitle: document.getElementById("tabTitle"),
   tabUrl: document.getElementById("tabUrl"),
   snapshotPanel: document.getElementById("snapshotPanel"),
@@ -103,6 +105,10 @@ async function collectCurrentTabSnapshot() {
 
 function renderSettingsStatus() {
   const ready = settingsAreReady(state.settings);
+  const provider = getActiveProvider(state.settings);
+
+  elements.providerName.textContent = provider.label;
+  elements.providerModel.textContent = provider.model || provider.defaultModel;
   elements.setupWarning.hidden = ready;
 }
 

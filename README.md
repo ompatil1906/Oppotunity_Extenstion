@@ -5,6 +5,7 @@ A Chrome Manifest V3 extension that reads the current job/application page, tail
 ## What it does
 
 - Captures the active tab's visible text, full rendered page text, headings, URL, and likely application questions.
+- Supports OpenAI, Groq, and Gemini with separate API keys and model selection.
 - Uses your saved LaTeX resume and personal profile notes to generate a tailored resume `.tex`.
 - Drafts paste-ready answers for questions detected on the current screen.
 - Provides a chatbot grounded in your resume, profile, and the current job description.
@@ -18,7 +19,8 @@ A Chrome Manifest V3 extension that reads the current job/application page, tail
 4. Select this folder:
    `/Users/ompatil/.codex/worktrees/4e00/Oppotunity_Extenstion`
 5. Open the extension options page.
-6. Add your OpenAI API key, your current LaTeX resume, and your profile/background notes.
+6. Choose OpenAI, Groq, or Gemini.
+7. Add the API key for that provider, choose or refresh the model list, then add your current LaTeX resume and profile/background notes.
 
 ## Use
 
@@ -30,5 +32,5 @@ A Chrome Manifest V3 extension that reads the current job/application page, tail
 ## Notes
 
 - The extension is designed to optimize truthful fit. It should not invent experience, dates, degrees, employers, certifications, or metrics.
-- API calls are made directly from your browser to OpenAI using the API key you save locally.
+- API calls are made directly from your browser to the selected provider using the API key you save locally.
 - Some sites block extension scripts. If extraction fails, reload the page and click the extension icon again.

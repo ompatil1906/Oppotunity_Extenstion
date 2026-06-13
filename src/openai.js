@@ -1,4 +1,15 @@
-const CHAT_COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions";
+import { getActiveProvider } from "./storage.js";
+
+const CHAT_COMPLETION_ENDPOINTS = {
+  openai: "https://api.openai.com/v1/chat/completions",
+  groq: "https://api.groq.com/openai/v1/chat/completions"
+};
+
+const MODEL_LIST_ENDPOINTS = {
+  openai: "https://api.openai.com/v1/models",
+  groq: "https://api.groq.com/openai/v1/models",
+  gemini: "https://generativelanguage.googleapis.com/v1beta/models"
+};
 
 function truncate(value, maxLength) {
   const text = String(value || "").trim();
@@ -27,33 +38,45 @@ function extractTextFromChatCompletion(data) {
   return data?.choices?.[0]?.message?.content || "";
 }
 
+function extractTextFromGemini(data) {
+  return (data?.candidates?.[0]?.content?.parts || [])
+    .map((part) => part.text || "")
+    .join("")
+    .trim();
+}
+
 function readableApiError(data, fallback) {
   return data?.error?.message || data?.message || fallback;
 }
 
-export async function callOpenAI(settings, messages, options = {}) {
-  const apiKey = settings?.apiKey?.trim();
+function requireProviderCredentials(settings) {
+  const provider = getActiveProvider(settings);
+  const apiKey = provider?.apiKey?.trim();
+  const model = provider?.model?.trim();
 
   if (!apiKey) {
-    throw new Error("Add your OpenAI API key in extension options first.");
+    throw new Error(`Add your ${provider.label} API key in extension options first.`);
   }
 
-  const body = {
-    model: settings.model || "gpt-4.1-mini",
-    messages,
-    temperature: Number(settings.temperature ?? 0.25)
+  if (!model) {
+    throw new Error(`Choose a ${provider.label} model in extension options first.`);
+  }
+
+  return {
+    ...provider,
+    apiKey,
+    model
   };
+}
 
-  if (options.json) {
-    body.response_format = { type: "json_object" };
-  }
+function readTemperature(settings) {
+  return Number(settings.temperature ?? 0.25);
+}
 
-  const response = await fetch(CHAT_COMPLETIONS_URL, {
+async function postJson(url, headers, body, providerLabel) {
+  const response = await fetch(url, {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
-    },
+    headers,
     body: JSON.stringify(body)
   });
 
@@ -65,10 +88,107 @@ export async function callOpenAI(settings, messages, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(readableApiError(data, `OpenAI request failed with ${response.status}.`));
+    throw new Error(readableApiError(data, `${providerLabel} request failed with ${response.status}.`));
   }
 
+  return data;
+}
+
+async function callChatCompletions(settings, messages, options = {}) {
+  const provider = requireProviderCredentials(settings);
+  const body = {
+    model: provider.model,
+    messages,
+    temperature: readTemperature(settings)
+  };
+
+  if (options.json && provider.id === "openai") {
+    body.response_format = { type: "json_object" };
+  }
+
+  const data = await postJson(
+    CHAT_COMPLETION_ENDPOINTS[provider.id],
+    {
+      "Authorization": `Bearer ${provider.apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body,
+    provider.label
+  );
+
   return extractTextFromChatCompletion(data);
+}
+
+function normalizeGeminiModel(model) {
+  return String(model || "").replace(/^models\//, "");
+}
+
+function messagesToGemini(messages) {
+  const systemText = messages
+    .filter((message) => message.role === "system")
+    .map((message) => String(message.content || ""))
+    .filter(Boolean)
+    .join("\n\n");
+  const contents = messages
+    .filter((message) => message.role !== "system")
+    .map((message) => ({
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: String(message.content || "") }]
+    }))
+    .filter((content) => content.parts[0].text.trim());
+
+  return {
+    systemText,
+    contents: contents.length ? contents : [{ role: "user", parts: [{ text: "" }] }]
+  };
+}
+
+async function callGemini(settings, messages, options = {}) {
+  const provider = requireProviderCredentials(settings);
+  const { systemText, contents } = messagesToGemini(messages);
+  const model = normalizeGeminiModel(provider.model);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(provider.apiKey)}`;
+  const generationConfig = {
+    temperature: readTemperature(settings)
+  };
+
+  if (options.json) {
+    generationConfig.response_mime_type = "application/json";
+  }
+
+  const body = {
+    contents,
+    generationConfig
+  };
+
+  if (systemText) {
+    body.system_instruction = {
+      parts: [{ text: systemText }]
+    };
+  }
+
+  const data = await postJson(
+    url,
+    { "Content-Type": "application/json" },
+    body,
+    provider.label
+  );
+
+  return extractTextFromGemini(data);
+}
+
+export async function callModel(settings, messages, options = {}) {
+  const provider = getActiveProvider(settings);
+
+  if (provider.id === "gemini") {
+    return callGemini(settings, messages, options);
+  }
+
+  return callChatCompletions(settings, messages, options);
+}
+
+export async function callOpenAI(settings, messages, options = {}) {
+  return callModel(settings, messages, options);
 }
 
 export function parseJsonResponse(text) {
@@ -143,7 +263,7 @@ function applicationUserPrompt(settings, snapshot) {
 }
 
 export async function generateApplicationKit(settings, snapshot) {
-  const raw = await callOpenAI(
+  const raw = await callModel(
     settings,
     [
       { role: "system", content: applicationSystemPrompt() },
@@ -201,5 +321,73 @@ export async function chatWithContext(settings, snapshot, analysis, history, use
     { role: "user", content: userMessage }
   ];
 
-  return callOpenAI(settings, messages);
+  return callModel(settings, messages);
+}
+
+async function fetchJson(url, headers, providerLabel) {
+  const response = await fetch(url, { headers });
+  let data = null;
+
+  try {
+    data = await response.json();
+  } catch (_error) {
+    data = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(readableApiError(data, `${providerLabel} model list failed with ${response.status}.`));
+  }
+
+  return data;
+}
+
+function sortModelIds(modelIds) {
+  return Array.from(new Set(modelIds.filter(Boolean).map(String))).sort((a, b) => a.localeCompare(b));
+}
+
+function openAiModelIds(data) {
+  const ids = (data?.data || []).map((model) => model.id);
+  const likelyChatModels = ids.filter((id) => /^(gpt-|o\d|chatgpt-|codex-)/i.test(id));
+  return sortModelIds(likelyChatModels.length ? likelyChatModels : ids);
+}
+
+function groqModelIds(data) {
+  return sortModelIds((data?.data || []).map((model) => model.id));
+}
+
+function geminiModelIds(data) {
+  return sortModelIds(
+    (data?.models || [])
+      .filter((model) => (model.supportedGenerationMethods || []).includes("generateContent"))
+      .map((model) => model.baseModelId || String(model.name || "").replace(/^models\//, ""))
+  );
+}
+
+export async function fetchProviderModels(providerId, apiKey) {
+  const cleanKey = String(apiKey || "").trim();
+
+  if (!cleanKey) {
+    throw new Error("Enter an API key before refreshing models.");
+  }
+
+  if (providerId === "gemini") {
+    const url = `${MODEL_LIST_ENDPOINTS.gemini}?key=${encodeURIComponent(cleanKey)}`;
+    return geminiModelIds(await fetchJson(url, {}, "Gemini"));
+  }
+
+  if (providerId === "groq") {
+    const data = await fetchJson(
+      MODEL_LIST_ENDPOINTS.groq,
+      { "Authorization": `Bearer ${cleanKey}`, "Content-Type": "application/json" },
+      "Groq"
+    );
+    return groqModelIds(data);
+  }
+
+  const data = await fetchJson(
+    MODEL_LIST_ENDPOINTS.openai,
+    { "Authorization": `Bearer ${cleanKey}`, "Content-Type": "application/json" },
+    "OpenAI"
+  );
+  return openAiModelIds(data);
 }

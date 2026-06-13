@@ -1,16 +1,19 @@
 :root {
   color-scheme: light;
-  --page: #f7f7f5;
+  --page: #f6f5f1;
   --panel: #ffffff;
+  --panel-soft: #fbfaf7;
   --ink: #242421;
-  --muted: #68665f;
-  --line: #dedbd2;
+  --muted: #6c6961;
+  --line: #ddd8cf;
+  --line-strong: #ccc4b7;
   --accent: #2f7d57;
   --accent-strong: #236443;
-  --rust: #b45d39;
+  --blue: #315f9d;
+  --rust: #a95736;
   --warning-bg: #fff5d8;
   --warning-border: #dfb84f;
-  --shadow: 0 10px 30px rgba(36, 36, 33, 0.08);
+  --shadow: 0 10px 28px rgba(36, 36, 33, 0.08);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -53,28 +56,30 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px;
-  background: rgba(247, 247, 245, 0.96);
+  padding: 15px 14px;
+  background: rgba(246, 245, 241, 0.96);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(12px);
 }
 
 .eyebrow {
-  margin: 0 0 2px;
+  margin: 0 0 3px;
   color: var(--rust);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
 }
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
 h1 {
-  font-size: 22px;
-  line-height: 1.1;
+  font-size: 21px;
+  line-height: 1.12;
 }
 
 h2 {
@@ -85,8 +90,8 @@ h2 {
 .app-shell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: 11px;
+  padding: 12px;
 }
 
 .notice,
@@ -102,7 +107,7 @@ h2 {
 .notice {
   padding: 11px 12px;
   font-size: 13px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .warning {
@@ -111,20 +116,62 @@ h2 {
 }
 
 .control-panel {
+  display: grid;
+  gap: 12px;
   padding: 12px;
+}
+
+.provider-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line);
+}
+
+.provider-status span,
+.provider-status small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.provider-status strong {
+  display: block;
+  margin: 2px 0;
+  font-size: 15px;
+}
+
+.step-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.step-strip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-soft);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .tab-meta {
   display: grid;
   gap: 4px;
-  margin-bottom: 12px;
 }
 
 #tabTitle {
   overflow: hidden;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -146,13 +193,18 @@ h2 {
   flex-wrap: wrap;
 }
 
+.button-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
 .primary-button,
 .secondary-button,
 .ghost-button,
 .tiny-button {
   min-height: 34px;
   border-radius: 7px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .primary-button {
@@ -168,7 +220,7 @@ h2 {
 .secondary-button,
 .ghost-button,
 .tiny-button {
-  background: #efeee9;
+  background: #ebe8df;
   color: var(--ink);
 }
 
@@ -184,12 +236,11 @@ h2 {
 .secondary-button:hover,
 .ghost-button:hover,
 .tiny-button:hover {
-  background: #e6e3dc;
+  background: #e1ddd3;
 }
 
 .status-text {
   min-height: 18px;
-  margin-top: 10px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
@@ -218,7 +269,7 @@ h2 {
   background: #e8f1eb;
   color: var(--accent-strong);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .question-list,
@@ -232,7 +283,7 @@ h2 {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fbfbfa;
+  background: var(--panel-soft);
 }
 
 .question-item {
@@ -252,11 +303,11 @@ h2 {
 .tab-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ecebe6;
+  background: #eeece6;
 }
 
 .tab-button {
@@ -265,7 +316,7 @@ h2 {
   background: transparent;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .tab-button.active {
@@ -285,7 +336,7 @@ h2 {
 
 .code-output {
   width: 100%;
-  min-height: 410px;
+  min-height: 390px;
   resize: vertical;
   padding: 12px;
   border: 1px solid var(--line);
@@ -295,6 +346,11 @@ h2 {
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 12px;
   line-height: 1.45;
+}
+
+textarea:focus {
+  border-color: var(--blue);
+  outline: 3px solid rgba(49, 95, 157, 0.14);
 }
 
 .empty-state {
@@ -327,7 +383,7 @@ h2 {
   display: grid;
   gap: 9px;
   min-height: 280px;
-  max-height: 480px;
+  max-height: 470px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -377,7 +433,6 @@ h2 {
   }
 
   .button-row {
-    display: grid;
     grid-template-columns: 1fr;
   }
 
