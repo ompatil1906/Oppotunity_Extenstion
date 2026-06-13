@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opportunity Extension Settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="settings-shell">
+      <header class="settings-header">
+        <div>
+          <p class="eyebrow">Opportunity Extension</p>
+          <h1>Settings</h1>
+        </div>
+        <p class="header-note">Pick one AI provider, save your resume context, then generate from the side panel.</p>
+      </header>
+
+      <form id="settingsForm" class="settings-form">
+        <section class="settings-section provider-section">
+          <div class="section-copy">
+            <h2>AI Provider</h2>
+            <p>Choose the engine used for resume tailoring, answers, and chat.</p>
+          </div>
+
+          <div class="provider-grid" role="radiogroup" aria-label="AI provider">
+            <label class="provider-card">
+              <input id="providerOpenai" name="provider" type="radio" value="openai">
+              <span>
+                <strong>OpenAI</strong>
+                <small>Balanced writing and structured JSON.</small>
+              </span>
+            </label>
+            <label class="provider-card">
+              <input id="providerGroq" name="provider" type="radio" value="groq">
+              <span>
+                <strong>Groq</strong>
+                <small>Fast open model inference.</small>
+              </span>
+            </label>
+            <label class="provider-card">
+              <input id="providerGemini" name="provider" type="radio" value="gemini">
+              <span>
+                <strong>Gemini</strong>
+                <small>Google Gemini API models.</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="provider-controls">
+            <label>
+              <span id="apiKeyLabel">API Key</span>
+              <input id="apiKey" type="password" autocomplete="off">
+            </label>
+
+            <div class="model-row">
+              <label>
+                <span>Model</span>
+                <select id="modelSelect"></select>
+              </label>
+              <button id="refreshModelsButton" class="secondary-button model-refresh" type="button">Refresh Models</button>
+            </div>
+
+            <label>
+              <span>Custom Model ID</span>
+              <input id="customModel" type="text" placeholder="Paste a provider model ID">
+            </label>
+
+            <div class="grid-two">
+              <label>
+                <span>Temperature</span>
+                <input id="temperature" type="number" min="0" max="2" step="0.05">
+              </label>
+              <div class="model-note" id="modelSourceNote">Preset models are shown until you refresh from the provider.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-copy">
+            <h2>Your Resume</h2>
+            <p>Paste the exact LaTeX version you want the extension to rewrite.</p>
+          </div>
+          <label>
+            <span>Current LaTeX Resume</span>
+            <textarea id="resumeLatex" class="code-field" spellcheck="false" placeholder="Paste your full LaTeX resume here."></textarea>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-copy">
+            <h2>Your Profile</h2>
+            <p>Add truthful details the model can use when tailoring your application.</p>
+          </div>
+          <label>
+            <span>Background, Projects, Metrics, Preferences</span>
+            <textarea id="profileInfo" placeholder="Add truthful details about your experience, projects, quantified impact, preferred roles, work authorization, location constraints, links, and anything the model can safely use."></textarea>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-copy">
+            <h2>Tailoring Rules</h2>
+            <p>Set guardrails for tone, length, and what must stay in the resume.</p>
+          </div>
+          <label>
+            <span>Extra Instructions</span>
+            <textarea id="extraInstructions" placeholder="Example: Keep resume to one page. Prioritize backend, AI, and cloud projects. Do not remove education."></textarea>
+          </label>
+        </section>
+
+        <footer class="form-actions">
+          <button id="saveButton" class="primary-button" type="submit">Save Settings</button>
+          <button id="clearStateButton" class="secondary-button" type="button">Clear Generated Output</button>
+          <span id="statusText" class="status-text"></span>
+        </footer>
+      </form>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
